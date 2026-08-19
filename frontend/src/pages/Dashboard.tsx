@@ -81,7 +81,7 @@ export default function Dashboard() {
   const fetchEmails = async (userId: string) => {
     setLoading(true);
     try {
-      const res = await axios.get(`${import.meta.env.VITE_API_URL}/emails/${userId}`);
+   const res = await axios.get(`https://outbox-backend-0tgm.onrender.com/api/emails/${userId}`);
       setCampaigns(res.data);
     } catch (err) {
       console.error('Error fetching emails:', err);
@@ -135,7 +135,8 @@ export default function Dashboard() {
       formData.append('delaySeconds', delaySeconds || '2');
       formData.append('hourlyLimit', hourlyLimit || '20');
 
-      await axios.post(`${import.meta.env.VITE_API_URL}/schedule`, formData, {
+      
+        await axios.post(`https://outbox-backend-0tgm.onrender.com/api/schedule`, formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
 

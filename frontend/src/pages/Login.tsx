@@ -2,33 +2,41 @@ import { useGoogleLogin } from '@react-oauth/google';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 
+const API_BASE_URL = "https://outbox-backend-0tgm.onrender.com/api";
+
 export default function Login() {
   const navigate = useNavigate();
 
   const login = useGoogleLogin({
     onSuccess: async (tokenResponse) => {
       try {
-        // 1. Get user details directly from Google
+        console.log("OAuth token received:", tokenResponse);
+        
+        // 1. Get user details from Google
         const userInfo = await axios.get('https://www.googleapis.com/oauth2/v3/userinfo', {
           headers: { Authorization: `Bearer ${tokenResponse.access_token}` },
         });
 
-        // 2. Send user to our backend database
-        const res = await axios.post(`${import.meta.env.VITE_API_URL}/auth`, {
+        // 2. Send to backend database
+        const res = await axios.post(`${API_BASE_URL}/auth`, {
           googleId: userInfo.data.sub,
           email: userInfo.data.email,
           name: userInfo.data.name,
           avatar: userInfo.data.picture,
         });
 
-        // 3. Save to local storage and move to dashboard
+        // 3. Save to storage & navigate
         localStorage.setItem('user', JSON.stringify(res.data.user));
         navigate('/dashboard');
-      } catch (error) {
-        console.error('Login Failed:', error);
-        alert('Failed to login. Please try again.');
+      } catch (error: any) {
+        console.error('Login backend error:', error);
+        alert('Login failed: ' + (error.response?.data?.error || error.message));
       }
     },
+    onError: (errorResponse) => {
+      console.error('Google Popup Error:', errorResponse);
+      alert('Google Login popup failed: ' + JSON.stringify(errorResponse));
+    }
   });
 
   return (
@@ -38,7 +46,8 @@ export default function Login() {
         
         <button 
           onClick={() => login()}
-          className="w-full flex items-center justify-center gap-3 bg-[#E8F5E9] text-gray-800 py-3 rounded-md font-medium hover:bg-[#C8E6C9] transition-colors mb-6"
+          type="button"
+          className="w-full flex items-center justify-center gap-3 bg-[#E8F5E9] text-gray-800 py-3 rounded-md font-medium hover:bg-[#C8E6C9] transition-colors mb-6 cursor-pointer"
         >
           <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google" className="w-5 h-5" />
           Login with Google
@@ -63,7 +72,11 @@ export default function Login() {
           />
         </div>
 
-        <button className="w-full bg-[#00A859] text-white py-3 rounded-md font-medium hover:bg-green-700 transition-colors">
+        <button 
+          onClick={() => login()}
+          type="button"
+          className="w-full bg-[#00A859] text-white py-3 rounded-md font-medium hover:bg-green-700 transition-colors cursor-pointer"
+        >
           Login
         </button>
       </div>
